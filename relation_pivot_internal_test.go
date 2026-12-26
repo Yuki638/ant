@@ -295,6 +295,7 @@ func TestPivotBatchingOnSQLServerWithWideFilter(t *testing.T) {
 			}
 
 			myLimit := dialect.SyntaxOf(mysql.Dialect).ParameterLimit()
+
 			wideKinds := make([]qb.Expr, myLimit-500)
 			for i := range wideKinds {
 				wideKinds[i] = qb.Param{Value: i}
@@ -321,7 +322,15 @@ func TestPivotBatchingOnSQLServerWithWideFilter(t *testing.T) {
 			myTargets := targets[:1000]
 			rec := &recordingPivotExec{stored: []string{"M0", "M999"}}
 
-			removed, err := removeLinked(t.Context(), ms, rec, myPivot, keyField, int64(1), myTargets)
+			removed, err := removeLinked(
+				t.Context(),
+				ms,
+				rec,
+				myPivot,
+				keyField,
+				int64(1),
+				myTargets,
+			)
 			require.NoError(t, err)
 			require.LessOrEqual(t, rec.maxArgs, myLimit)
 			require.Equal(t, 3, rec.queries, "3 batched SELECT ... FOR UPDATE queries")
